@@ -1,0 +1,8 @@
+TipoObjeto,Seccion,Objeto,Estatus SQL,Aprobado
+SQL_SCALAR_FUNCTION,dbo,fn_CleanText,OK,SI
+SQL_SCALAR_FUNCTION,Sales,fn_CalculateLineTotal,OK,SI
+SQL_TABLE_VALUED_FUNCTION,Inventory,fn_LowStockProducts,OK,SI
+VIEW,Sales,vw_ActiveCustomers,OK,SI
+VIEW,Sales,vw_OrderSummary,OK,SI
+SQL_STORED_PROCEDURE,Sales,sp_GetCustomerOrders,OK,SI
+SQL_STORED_PROCEDURE,Inventory,sp_RestockAlert,OK,SI

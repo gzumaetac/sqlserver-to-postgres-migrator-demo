@@ -1,0 +1,50 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: migrator-demo-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_PASS:-DemoPass123!}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "${MSSQL_PORT:-1433}:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  mssql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: migrator-demo-mssql-init
+    depends_on:
+      mssql:
+        condition: service_healthy
+    volumes:
+      - ./docker/mssql-init:/init:ro
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_PASS:-DemoPass123!}"
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        echo "Seeding DemoERP database in SQL Server..."
+        /opt/mssql-tools18/bin/sqlcmd -S mssql -U sa -P "$$MSSQL_SA_PASSWORD" -C -i /init/01_seed_demo_erp.sql
+        echo "DemoERP seeded successfully."
+    restart: "no"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: migrator-demo-postgres
+    environment:
+      POSTGRES_USER: "${PGSQL_USER:-postgres}"
+      POSTGRES_PASSWORD: "${PGSQL_PASS:-postgres123}"
+      POSTGRES_DB: "postgres"
+    ports:
+      - "${PGSQL_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGSQL_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

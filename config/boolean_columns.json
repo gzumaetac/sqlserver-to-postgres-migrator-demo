@@ -1,0 +1,8 @@
+{
+  "AppSetting": ["IsActive"],
+  "Category": ["IsActive"],
+  "Product": ["IsDiscontinued"],
+  "Customer": ["IsActive", "IsPreferred"],
+  "OrderHeader": ["IsCancelled"],
+  "OrderDetail": ["IsBonusItem"]
+}
